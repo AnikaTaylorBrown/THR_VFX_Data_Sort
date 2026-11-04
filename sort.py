@@ -1,20 +1,18 @@
 import os
 import shutil 
 
-#NOTES TO SELF
-
-#DOC NOTES
-
-#need to double check exactly how setref / hdri / witcam is structured in final slates folder
-#need to create raw / jpg file split for setref / hdri
-
 
 #DOC NOTES
 #please utilize this script with the folder structure created in dump.py
-#make sure not to use unusual naming conventions such as including a "." in folder names
+
 
 #global variables
 slates_list = []
+
+datasheet_sort = False
+witcam_sort = False
+setref_sort = False
+hdri_sort = False
 
 
 #functions
@@ -73,7 +71,6 @@ def add_slate_check(slate, list_slates):
 			add_slate(slate)
 
 
-
 def add_witcam_slate_check(slate, list_slates, camera, path):
 	if not list_slates:
 		add_witcam_slate(slate, list_slates, camera, path)
@@ -111,6 +108,21 @@ def sort_file_type(path):
 				shutil.move(path + "/" + file , path + "/raw")
 	
 
+def to_sort(sort_type):
+
+	to_sort_obj = os.scandir("to_sort")
+
+	sort_status = False
+
+	for entry in to_sort_obj:
+
+		if not DS_store(entry.name): 
+
+			if entry.name == sort_type:
+				sort_status = True
+
+	return sort_status
+			
 
 
 
@@ -118,150 +130,172 @@ def sort_file_type(path):
 #create parent slate folder
 os.makedirs("sorted/slates")
 
+
+#check which folders exist and which folders need sorting
+
+datasheet_sort = to_sort("slates")
+
 #sort datasheets
 
-datasheet_path = "unsorted/slates"
+if datasheet_sort == True: 
 
-datasheet_obj = os.scandir(datasheet_path)
+	datasheet_path = "to_sort/slates"
 
-for entry in datasheet_obj:
+	datasheet_obj = os.scandir(datasheet_path)
 
-	if not DS_store(entry.name):
-		slate = entry.name
+	for entry in datasheet_obj:
 
-		add_slate_check(slate, slates_list)
+		if not DS_store(entry.name):
+			slate = entry.name
 
-		add_subfolder_check("wrangler_sheets")
+			add_slate_check(slate, slates_list)
+
+			add_subfolder_check("wrangler_sheets")
 
 
-		shutil.move(datasheet_path + "/" + slate, "sorted/slates/" + slate + "/wrangler_sheets" )
+			shutil.move(datasheet_path + "/" + slate, "sorted/slates/" + slate + "/wrangler_sheets" )
 
-print("Datasheets sorted")	
+	print("Datasheets sorted")	
 
 #sort setref
 
-setref_path = "unsorted/setref"
+setref_sort = to_sort("setref")
 
-setref_obj = os.scandir(setref_path)
 
-#PUT CHECK HERE TO SEE IF THERE IS ANYTHING IN FOLDER
+if setref_sort == True: 
 
-for entry in setref_obj:
-	if not DS_store(entry.name):
-		folder = entry.name
+	setref_path = "to_sort/setref"
 
-		#find slate token
-		slate = ""
+	setref_obj = os.scandir(setref_path)
 
-		
-		slate = get_slate(folder)
+	#PUT CHECK HERE TO SEE IF THERE IS ANYTHING IN FOLDER
 
-		add_slate_check(slate, slates_list)
+	for entry in setref_obj:
+		if not DS_store(entry.name):
+			folder = entry.name
 
-		add_subfolder_check("setref")
+			#find slate token
+			slate = ""
 
-		sort_file_type(setref_path + "/" + folder)
+			
+			slate = get_slate(folder)
 
-		shutil.move(setref_path + "/" + folder, "sorted/slates/" + slate + "/setref" )
+			add_slate_check(slate, slates_list)
 
-print("setref sorted")
+			add_subfolder_check("setref")
+
+			sort_file_type(setref_path + "/" + folder)
+
+			shutil.move(setref_path + "/" + folder, "sorted/slates/" + slate + "/setref" )
+
+	print("setref sorted")
 
 #sort hdri
 
-hdri_path = "unsorted/hdri"
-
-hdri_obj = os.scandir(hdri_path)
-
-#PUT CHECK HERE TO SEE IF THERE IS ANYTHING IN FOLDER
-
-for entry in hdri_obj:
+hdri_sort = to_sort("hdri")
 
 
+if hdri_sort == True: 
 
-	if not DS_store(entry.name):
-		folder = entry.name
+	hdri_path = "to_sort/hdri"
 
-		#find slate token
-		slate = ""
-	
-		slate = get_slate(folder)
+	hdri_obj = os.scandir(hdri_path)
 
-		add_slate_check(slate, slates_list)
+	#PUT CHECK HERE TO SEE IF THERE IS ANYTHING IN FOLDER
 
-		add_subfolder_check("hdri")
+	for entry in hdri_obj:
 
-		sort_file_type(hdri_path + "/" + folder)
 
-		shutil.move(hdri_path + "/" + folder, "sorted/slates/" + slate + "/hdri")
 
-print("hdri sorted")
+		if not DS_store(entry.name):
+			folder = entry.name
+
+			#find slate token
+			slate = ""
+		
+			slate = get_slate(folder)
+
+			add_slate_check(slate, slates_list)
+
+			add_subfolder_check("hdri")
+
+			sort_file_type(hdri_path + "/" + folder)
+
+			shutil.move(hdri_path + "/" + folder, "sorted/slates/" + slate + "/hdri")
+
+	print("hdri sorted")
 
 # needs to sort into slates folder 
 #need to put individual files into folders in structure SLATE_witness_cam
 
-witcam_path = "unsorted/witness"
+witcam_sort = to_sort("witness")
 
-witcam_cam_obj = os.scandir(witcam_path)
+if witcam_sort == True: 
+
+	witcam_path = "to_sort/witness"
+
+	witcam_cam_obj = os.scandir(witcam_path)
 
 
-#pre sort witcam
+	#pre sort witcam
 
-for entry in witcam_cam_obj:
+	for entry in witcam_cam_obj:
 
-	if not DS_store(entry.name):
-		camera = entry.name
+		if not DS_store(entry.name):
+			camera = entry.name
 
-		witcam_slates_list = []
+			witcam_slates_list = []
 
-		witcam_file_obj = os.scandir(witcam_path + "/" + camera)
+			witcam_file_obj = os.scandir(witcam_path + "/" + camera)
 
-		path = witcam_path + "/" + camera
+			path = witcam_path + "/" + camera
 
-		for entry in witcam_file_obj:
+			for entry in witcam_file_obj:
 
-			file = entry.name
+				file = entry.name
 
-			slate = ""
+				slate = ""
 
-			if not DS_store(file):
+				if not DS_store(file):
 
-				slate = get_slate(file)
+					slate = get_slate(file)
 
-				add_slate_check(slate, slates_list)
+					add_slate_check(slate, slates_list)
 
-				#checks for duplicates, creates and adds witcam to folders
-				add_witcam_slate_check(slate, witcam_slates_list, camera, path)
+					#checks for duplicates, creates and adds witcam to folders
+					add_witcam_slate_check(slate, witcam_slates_list, camera, path)
 
-				add_subfolder_check("witness")
-				add_subfolder_check("witness/" + camera)
+					add_subfolder_check("witness")
+					add_subfolder_check("witness/" + camera)
 
-				new_folder_name = slate + "_witness_" + camera
+					new_folder_name = slate + "_witness_" + camera
 
-				shutil.move(path + "/" + file, path + "/" + new_folder_name)
+					shutil.move(path + "/" + file, path + "/" + new_folder_name)
 
-#sort witcam into slates
+	#sort witcam into slates
 
-witcam_cam_obj_2 = os.scandir(witcam_path)
+	witcam_cam_obj_2 = os.scandir(witcam_path)
 
-for entry in witcam_cam_obj_2:
+	for entry in witcam_cam_obj_2:
 
-	if not DS_store(entry.name):
+		if not DS_store(entry.name):
 
-		camera = entry.name
+			camera = entry.name
 
-		witcam_folder_obj = os.scandir(witcam_path + "/" + camera)
+			witcam_folder_obj = os.scandir(witcam_path + "/" + camera)
 
-		path = witcam_path + "/" + camera
+			path = witcam_path + "/" + camera
 
-		for entry in witcam_folder_obj:
+			for entry in witcam_folder_obj:
 
-			folder = entry.name
+				folder = entry.name
 
-			slate = get_slate(folder)
+				slate = get_slate(folder)
 
-			if not DS_store(folder):
+				if not DS_store(folder):
 
-				shutil.move(path + "/" + folder, "sorted/slates/" + slate + "/witness/" + camera)
+					shutil.move(path + "/" + folder, "sorted/slates/" + slate + "/witness/" + camera)
 
+	print("witcam sorted")
 
 
