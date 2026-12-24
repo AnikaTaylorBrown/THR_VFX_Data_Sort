@@ -42,8 +42,6 @@ def DS_store(folder):
 		return False
 	
 	
-
-
 #gets slate from folder name
 def get_slate(folder):
 	slate = ""
@@ -125,10 +123,34 @@ def to_sort(sort_type):
 			
 
 
+#checks to see if sort has started, creates parent folder if there is none
+
+sorted_folder = False
+
+current = os.scandir('.')
+
+for entry in current: 
+
+	if entry.name == "sorted":
+
+		sorted_folder = True
+
+if sorted_folder == False : 
+	os.makedirs("sorted/slates")
 
 
-#create parent slate folder
-os.makedirs("sorted/slates")
+#updates slates list in case folder is partially sorted and some slates already exist
+if sorted_folder == True:
+	slates_check_obj = os.scandir("sorted/slates")
+
+	for entry in slates_check_obj: 
+		if not DS_store(entry.name):
+
+			slate = entry.name
+
+			if not slate_exists(slate, slates_list):
+				slates_list.append(slate)
+
 
 
 #check which folders exist and which folders need sorting
@@ -153,7 +175,7 @@ if datasheet_sort == True:
 			add_subfolder_check("wrangler_sheets")
 
 
-			shutil.move(datasheet_path + "/" + slate, "sorted/slates/" + slate + "/wrangler_sheets" )
+			shutil.move(datasheet_path + "/" + slate + "/" + slate + "_wrangler_sheets", "sorted/slates/" + slate + "/wrangler_sheets" )
 
 	print("Datasheets sorted")	
 
